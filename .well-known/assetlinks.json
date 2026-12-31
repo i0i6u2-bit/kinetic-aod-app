@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ru.kineticaod.app",
+      "sha256_cert_fingerprints": [
+        "A3:D3:26:E7:C0:11:DB:73:41:B6:40:F9:08:E4:C4:25:1C:11:DC:AB:AF:1F:5D:AF:EF:40:DE:23:14:64:50:E7"
+      ]
+    }
+  }
+]
