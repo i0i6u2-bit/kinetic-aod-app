@@ -1,8 +1,8 @@
 {
   "name": "OLED Kinetic AOD",
   "short_name": "Kinetic AOD",
-  "start_url": "/ram-aod/",
-  "scope": "/ram-aod/",
+  "start_url": "/kinetic-aod-app/",
+  "scope": "/kinetic-aod-app/",
   "display": "fullscreen",
   "orientation": "portrait",
   "background_color": "#000000",
