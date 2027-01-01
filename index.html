@@ -3,12 +3,18 @@
 <head>
  <link rel="manifest" href="manifest.json">
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, orientation=portrait">
 <title>OLED Kinetic AOD — Pro Engine</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #000; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; touch-action: none; }
   canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+
+  /* Обёртка для CSS-фолбэка ориентации */
+  #rotateRoot {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    transform-origin: center center;
+  }
 
   #hud-controls {
     position: fixed; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
@@ -110,128 +116,180 @@
 </head>
 <body>
 
-<canvas id="scene"></canvas>
-<div class="hint-bar" id="hintBar">Двойной тап по экрану — открыть настройки</div>
+<div id="rotateRoot">
+  <canvas id="scene"></canvas>
+  <div class="hint-bar" id="hintBar">Двойной тап по экрану — открыть настройки</div>
 
-<div id="hud-controls">
-  <button class="hud-btn" id="menuBtn" title="Настройки">⚙️</button>
-</div>
-
-<div id="drawer">
-  <div class="drawer-header">
-    <div class="drawer-title">OLED Kinetic AOD <span class="pro-badge" id="statusBadge">FREE</span></div>
-    <button class="close-btn" id="closeDrawer">✕</button>
+  <div id="hud-controls">
+    <button class="hud-btn" id="menuBtn" title="Настройки">⚙️</button>
   </div>
 
-  <div class="card">
-    <div class="card-title">Быстрые пресеты сцен</div>
-    <div class="presets-grid">
-      <button class="preset-btn" data-preset="night">🌙 Ночной AOD</button>
-      <button class="preset-btn" data-preset="chaos">⚡ Антистресс</button>
-      <button class="preset-btn" data-preset="clockfly">🕒 Летающие часы</button>
+  <div id="drawer">
+    <div class="drawer-header">
+      <div class="drawer-title">OLED Kinetic AOD <span class="pro-badge" id="statusBadge">FREE</span></div>
+      <button class="close-btn" id="closeDrawer">✕</button>
     </div>
-  </div>
 
-  <div class="card">
-    <div class="card-title">
-      <span>На экране (<span id="rosterCount">1</span>/<span id="rosterMax">2</span>)</span>
-      <span style="font-size:11px; color:#00e5ff;" id="unlockAllHint">+PRO до 6 шт.</span>
-    </div>
-    <div class="roster-strip" id="rosterStrip"></div>
-    <div class="card-title" style="margin-top:10px;">Добавить персонажа</div>
-    <div class="sticker-grid" id="stickerGrid"></div>
-    <label class="upload-btn">
-      <span>📁 Загрузить своё фото / PNG</span>
-      <span class="pro-badge">PRO</span>
-      <input type="file" id="fileInput" accept="image/*" multiple style="display:none;">
-    </label>
-  </div>
-
-  <div class="card">
-    <div class="card-title">Циферблат (AOD)</div>
-    <div class="row">
-      <span>Режим часов</span>
-      <div class="seg-group">
-        <button class="seg-btn active" data-clockmode="static">Статичные</button>
-        <button class="seg-btn" data-clockmode="dynamic">Подвижные <span class="pro-badge">PRO</span></button>
+    <div class="card">
+      <div class="card-title">Быстрые пресеты сцен</div>
+      <div class="presets-grid">
+        <button class="preset-btn" data-preset="night">🌙 Ночной AOD</button>
+        <button class="preset-btn" data-preset="chaos">⚡ Антистресс</button>
+        <button class="preset-btn" data-preset="clockfly">🕒 Летающие часы</button>
       </div>
     </div>
-    <div class="row">
-      <span>Показывать часы</span>
-      <input type="checkbox" id="chkClock" checked>
-    </div>
-    <div class="row">
-      <span>Дата и заряд батареи</span>
-      <input type="checkbox" id="chkMeta" checked>
-    </div>
-    <div class="row">
-      <span>Яркость часов</span>
-      <input type="range" id="rngClockAlpha" min="0.15" max="1" step="0.05" value="0.55">
-    </div>
-  </div>
 
-  <div class="card">
-    <div class="card-title">Физика, ASMR-звуки и эффекты</div>
-    <div class="row">
-      <span>ASMR-звуки столкновений</span>
-      <input type="checkbox" id="chkSound" checked>
+    <div class="card">
+      <div class="card-title">
+        <span>На экране (<span id="rosterCount">1</span>/<span id="rosterMax">2</span>)</span>
+        <span style="font-size:11px; color:#00e5ff;" id="unlockAllHint">+PRO до 6 шт.</span>
+      </div>
+      <div class="roster-strip" id="rosterStrip"></div>
+      <div class="card-title" style="margin-top:10px;">Добавить персонажа</div>
+      <div class="sticker-grid" id="stickerGrid"></div>
+      <label class="upload-btn">
+        <span>📁 Загрузить своё фото / PNG</span>
+        <span class="pro-badge">PRO</span>
+        <input type="file" id="fileInput" accept="image/*" multiple style="display:none;">
+      </label>
     </div>
-    <div class="row">
-      <span>Громкость звука</span>
-      <input type="range" id="rngVol" min="0.05" max="1" step="0.05" value="0.45">
+
+    <div class="card">
+      <div class="card-title">Циферблат (AOD)</div>
+      <div class="row">
+        <span>Режим часов</span>
+        <div class="seg-group">
+          <button class="seg-btn active" data-clockmode="static">Статичные</button>
+          <button class="seg-btn" data-clockmode="dynamic">Подвижные <span class="pro-badge">PRO</span></button>
+        </div>
+      </div>
+      <div class="row">
+        <span>Показывать часы</span>
+        <input type="checkbox" id="chkClock" checked>
+      </div>
+      <div class="row">
+        <span>Дата и заряд батареи</span>
+        <input type="checkbox" id="chkMeta" checked>
+      </div>
+      <div class="row">
+        <span>Яркость часов</span>
+        <input type="range" id="rngClockAlpha" min="0.15" max="1" step="0.05" value="0.55">
+      </div>
     </div>
-    <div class="row">
-      <span>Неон-вспышки и радужный шлейф</span>
-      <input type="checkbox" id="chkFx" checked>
+
+    <div class="card">
+      <div class="card-title">Физика, ASMR-звуки и эффекты</div>
+      <div class="row">
+        <span>ASMR-звуки столкновений</span>
+        <input type="checkbox" id="chkSound" checked>
+      </div>
+      <div class="row">
+        <span>Громкость звука</span>
+        <input type="range" id="rngVol" min="0.05" max="1" step="0.05" value="0.45">
+      </div>
+      <div class="row">
+        <span>Неон-вспышки и радужный шлейф</span>
+        <input type="checkbox" id="chkFx" checked>
+      </div>
+      <div class="row">
+        <span>Вибрация при ударах (мс)</span>
+        <input type="range" id="rngVib" min="0" max="60" step="5" value="25">
+      </div>
+      <div class="row">
+        <span>Размер объектов</span>
+        <input type="range" id="rngSize" min="55" max="150" step="5" value="95">
+      </div>
+      <div class="row">
+        <span>Отступ от рамок (px)</span>
+        <input type="range" id="rngPad" min="0" max="24" step="1" value="4">
+      </div>
+      <div class="row">
+        <span>Встряхивание</span>
+        <div class="seg-group">
+          <button class="seg-btn" data-shake="off">Выкл</button>
+          <button class="seg-btn active" data-shake="normal">Обычное</button>
+          <button class="seg-btn" data-shake="strong">Сильное</button>
+        </div>
+      </div>
     </div>
-    <div class="row">
-      <span>Вибрация при ударах (мс)</span>
-      <input type="range" id="rngVib" min="0" max="60" step="5" value="25">
-    </div>
-    <div class="row">
-      <span>Размер объектов</span>
-      <input type="range" id="rngSize" min="55" max="150" step="5" value="95">
-    </div>
-    <div class="row">
-      <span>Отступ от рамок (px)</span>
-      <input type="range" id="rngPad" min="0" max="24" step="1" value="4">
-    </div>
-    <div class="row">
-      <span>Встряхивание</span>
-      <div class="seg-group">
-        <button class="seg-btn" data-shake="off">Выкл</button>
-        <button class="seg-btn active" data-shake="normal">Обычное</button>
-        <button class="seg-btn" data-shake="strong">Сильное</button>
+
+    <div class="card">
+      <div class="row">
+        <span style="color:#9aa0a6;">Режим разработчика (тест PRO)</span>
+        <input type="checkbox" id="chkDevPro">
       </div>
     </div>
   </div>
 
-  <div class="card">
-    <div class="row">
-      <span style="color:#9aa0a6;">Режим разработчика (тест PRO)</span>
-      <input type="checkbox" id="chkDevPro">
+  <div id="paywall">
+    <div class="paywall-box">
+      <h2>OLED Kinetic PRO</h2>
+      <p>Превратите экран зарядки в живую антистресс-сцену без ограничений</p>
+      <div class="paywall-list">
+        <div>✨ До <b>6 персонажей</b> одновременно на экране</div>
+        <div>🖼️ Загрузка <b>любых своих фото и PNG</b> из галереи</div>
+        <div>🕒 <b>Подвижные часы</b> с физикой вращения и отскоков</div>
+        <div>🎨 Все эксклюзивные векторные стикер-паки</div>
+      </div>
+      <button class="pay-cta" id="btnBuyPro">Купить PRO навсегда — 249 ₽</button>
+      <button class="ad-cta" id="btnWatchAd">🎬 Открыть PRO на 24 часа (за рекламу)</button>
+      <button class="pay-close" id="btnClosePaywall">Остаться на бесплатной версии</button>
     </div>
-  </div>
-</div>
-
-<div id="paywall">
-  <div class="paywall-box">
-    <h2>OLED Kinetic PRO</h2>
-    <p>Превратите экран зарядки в живую антистресс-сцену без ограничений</p>
-    <div class="paywall-list">
-      <div>✨ До <b>6 персонажей</b> одновременно на экране</div>
-      <div>🖼️ Загрузка <b>любых своих фото и PNG</b> из галереи</div>
-      <div>🕒 <b>Подвижные часы</b> с физикой вращения и отскоков</div>
-      <div>🎨 Все эксклюзивные векторные стикер-паки</div>
-    </div>
-    <button class="pay-cta" id="btnBuyPro">Купить PRO навсегда — 249 ₽</button>
-    <button class="ad-cta" id="btnWatchAd">🎬 Открыть PRO на 24 часа (за рекламу)</button>
-    <button class="pay-close" id="btnClosePaywall">Остаться на бесплатной версии</button>
   </div>
 </div>
 
 <script>
 (() => {
+  // === ФИКСАЦИЯ ОРИЕНТАЦИИ (портрет) ===
+  async function lockOrientation() {
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock('portrait');
+      } else if (screen.lockOrientation) {
+        screen.lockOrientation('portrait');
+      } else if (screen.mozLockOrientation) {
+        screen.mozLockOrientation('portrait');
+      } else if (screen.msLockOrientation) {
+        screen.msLockOrientation('portrait');
+      }
+    } catch (e) {
+      // Браузер не поддерживает или требует fullscreen — игнорируем
+    }
+  }
+  lockOrientation();
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) lockOrientation();
+  });
+
+  // === CSS-ФОЛБЭК: если экран всё же в ландшафте — поворачиваем сцену ===
+  const rotateRoot = document.getElementById('rotateRoot');
+  function applyOrientationFallback() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    if (vw > vh) {
+      // Ландшафт — рисуем как портрет
+      rotateRoot.style.transform = 'rotate(90deg)';
+      rotateRoot.style.width = vh + 'px';
+      rotateRoot.style.height = vw + 'px';
+      rotateRoot.style.left = (vw - vh) / 2 + 'px';
+      rotateRoot.style.top = (vh - vw) / 2 + 'px';
+      rotateRoot.style.right = 'auto';
+      rotateRoot.style.bottom = 'auto';
+    } else {
+      rotateRoot.style.transform = '';
+      rotateRoot.style.width = '100%';
+      rotateRoot.style.height = '100%';
+      rotateRoot.style.left = '0';
+      rotateRoot.style.top = '0';
+      rotateRoot.style.right = '0';
+      rotateRoot.style.bottom = '0';
+    }
+    // Пересчёт внутренних размеров после смены ориентации
+    if (typeof resize === 'function') resize();
+  }
+  window.addEventListener('resize', applyOrientationFallback);
+  window.addEventListener('orientationchange', () => setTimeout(applyOrientationFallback, 150));
+
   const STICKERS = [
     { id: 'sheep', name: 'Барашек', pro: false, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="52" r="28" fill="#fff"/><circle cx="32" cy="38" r="14" fill="#fff"/><circle cx="68" cy="38" r="14" fill="#fff"/><circle cx="30" cy="62" r="13" fill="#fff"/><circle cx="70" cy="62" r="13" fill="#fff"/><circle cx="50" cy="28" r="14" fill="#fff"/><ellipse cx="50" cy="54" rx="16" ry="19" fill="#2c2c34"/><ellipse cx="29" cy="48" rx="8" ry="5" transform="rotate(-25 29 48)" fill="#2c2c34"/><ellipse cx="71" cy="48" rx="8" ry="5" transform="rotate(25 71 48)" fill="#2c2c34"/><circle cx="44" cy="50" r="3" fill="#fff"/><circle cx="56" cy="50" r="3" fill="#fff"/><path d="M46 61 Q50 65 54 61" stroke="#ff7aa2" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="37" y="76" width="6" height="14" rx="3" fill="#2c2c34"/><rect x="57" y="76" width="6" height="14" rx="3" fill="#2c2c34"/></svg>` },
     { id: 'dvd', name: 'DVD Retro', pro: false, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 70"><rect x="4" y="4" width="112" height="62" rx="14" fill="#111" stroke="#00e5ff" stroke-width="4"/><text x="60" y="39" font-family="Arial Black,sans-serif" font-weight="900" font-style="italic" font-size="28" fill="#00e5ff" text-anchor="middle">DVD</text><ellipse cx="60" cy="51" rx="34" ry="5" fill="#ff2a85"/></svg>` },
@@ -361,9 +419,13 @@
   let W = window.innerWidth, H = window.innerHeight, DPR = Math.min(2, window.devicePixelRatio || 1);
 
   function resize() {
-    W = window.innerWidth; H = window.innerHeight;
+    // Учитываем реальные размеры rotateRoot (при CSS-фолбэке они могут отличаться от окна)
+    const rect = rotateRoot.getBoundingClientRect();
+    W = Math.max(1, Math.round(rect.width || window.innerWidth));
+    H = Math.max(1, Math.round(rect.height || window.innerHeight));
     DPR = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = W * DPR; canvas.height = H * DPR;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
   window.addEventListener('resize', resize);
@@ -463,7 +525,6 @@
   let draggedObj = null;
   let dragLastX = 0, dragLastY = 0, dragVX = 0, dragVY = 0;
   let magnetPoint = null;
-  let magnetPulse = 0;
   let lastTapTime = 0, hudTimer = null;
 
   function showHudTemporarily() {
@@ -477,6 +538,16 @@
     }, 4500);
   }
 
+  // Коррекция координат указателя при CSS-повороте (ландшафтный фолбэк)
+  function toSceneCoords(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    // getBoundingClientRect уже учитывает CSS-трансформации (включая rotate)
+    // но canvas повернут вместе с rotateRoot — нужно перевести в локальные координаты canvas.
+    const x = (clientX - rect.left) / rect.width * W;
+    const y = (clientY - rect.top) / rect.height * H;
+    return { x, y };
+  }
+
   canvas.addEventListener('pointerdown', (e) => {
     ensureAudio();
     const now = Date.now();
@@ -485,7 +556,9 @@
     }
     lastTapTime = now;
 
-    const px = e.clientX, py = e.clientY;
+    const p = toSceneCoords(e.clientX, e.clientY);
+    const px = p.x, py = p.y;
+
     const allTargets = [...entities];
     if (state.showClock && state.clockMode === 'dynamic') allTargets.push(clockObj);
 
@@ -500,23 +573,23 @@
       }
     }
 
-    // Pressed on empty space -> activate finger magnet
     magnetPoint = { x: px, y: py };
   });
 
   window.addEventListener('pointermove', (e) => {
+    const p = toSceneCoords(e.clientX, e.clientY);
     if (draggedObj) {
-      dragVX = e.clientX - dragLastX;
-      dragVY = e.clientY - dragLastY;
-      draggedObj.x = e.clientX;
-      draggedObj.y = e.clientY;
-      dragLastX = e.clientX;
-      dragLastY = e.clientY;
+      dragVX = p.x - dragLastX;
+      dragVY = p.y - dragLastY;
+      draggedObj.x = p.x;
+      draggedObj.y = p.y;
+      dragLastX = p.x;
+      dragLastY = p.y;
       return;
     }
     if (magnetPoint) {
-      magnetPoint.x = e.clientX;
-      magnetPoint.y = e.clientY;
+      magnetPoint.x = p.x;
+      magnetPoint.y = p.y;
     }
   });
 
@@ -538,7 +611,6 @@
       draggedObj = null;
     }
 
-    // Release finger magnet -> scatter objects outward with rainbow boost
     if (magnetPoint) {
       const all = [...entities];
       if (state.showClock && state.clockMode === 'dynamic') all.push(clockObj);
@@ -601,7 +673,6 @@
   let lastTime = performance.now();
 
   function stepPhysics(dt) {
-    // dt in seconds; scale to 60Hz equivalent for the original constants
     const dtScale = dt * 60;
 
     const activeList = [...entities];
@@ -610,7 +681,6 @@
     activeList.forEach(obj => {
       if (obj === draggedObj) return;
 
-      // Apply finger magnet attraction
       if (magnetPoint) {
         const dx = magnetPoint.x - obj.x;
         const dy = magnetPoint.y - obj.y;
@@ -674,7 +744,7 @@
       }
     });
 
-    // === COLLISIONS WITH PROPER SEPARATION (no sticking) ===
+    // === COLLISIONS WITH PROPER SEPARATION ===
     for (let i = 0; i < activeList.length; i++) {
       for (let j = i + 1; j < activeList.length; j++) {
         const a = activeList[i], b = activeList[j];
@@ -686,7 +756,6 @@
         const minDist = rA + rB;
 
         if (dist < minDist) {
-          // Handle coincident centers
           if (dist < 0.0001) {
             const ang = Math.random() * Math.PI * 2;
             dx = Math.cos(ang); dy = Math.sin(ang);
@@ -695,19 +764,16 @@
           const nx = dx / dist, ny = dy / dist;
           const overlap = minDist - dist;
 
-          // Positional correction with extra push to avoid re-penetration
           const pushA = (a === draggedObj) ? 0 : 1;
           const pushB = (b === draggedObj) ? 0 : 1;
           const totalPush = pushA + pushB || 1;
-          const corr = overlap / totalPush + 0.01; // small epsilon
+          const corr = overlap / totalPush + 0.01;
           if (pushA) { a.x -= nx * corr; a.y -= ny * corr; }
           if (pushB) { b.x += nx * corr; b.y += ny * corr; }
 
-          // Impulse resolution
           const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
           const velAlongNormal = rvx * nx + rvy * ny;
           if (velAlongNormal < 0) {
-            // Elastic-ish collision (equal mass)
             const impulse = -(1 + 0.9) * velAlongNormal / (pushA + pushB || 1);
             if (pushA) { a.vx -= impulse * nx; a.vy -= impulse * ny; }
             if (pushB) { b.vx += impulse * nx; b.vy += impulse * ny; }
@@ -728,7 +794,7 @@
     const now = performance.now();
     let frameTime = (now - lastTime) / 1000;
     lastTime = now;
-    if (frameTime > 0.1) frameTime = 0.1; // clamp huge pauses
+    if (frameTime > 0.1) frameTime = 0.1;
     acc += frameTime;
     let steps = 0;
     while (acc >= FIXED_DT && steps < 8) {
@@ -953,7 +1019,6 @@
     };
   });
 
-  // Shake mode selector
   document.querySelectorAll('[data-shake]').forEach(btn => {
     btn.onclick = () => {
       state.shakeMode = btn.dataset.shake;
@@ -1009,6 +1074,7 @@
   updateProStatus(state.isPro);
   addCharacterToRoster({ name: 'Барашек', src: svgToDataUrl(STICKERS[0].svg) });
   lastTime = performance.now();
+  applyOrientationFallback(); // применить фолбэк сразу при старте
   requestAnimationFrame(render);
 })();
 </script>
